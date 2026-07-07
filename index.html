@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="饮食计算器">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>饮食碳水计算器</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:720px;margin:0 auto;padding:16px 14px 28px}h1{font-size:24px;margin:0 0 4px}.sub{color:#6b7280;font-size:13px;margin-bottom:14px}.panel{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(17,24,39,.06)}.tabs,.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chips{grid-template-columns:repeat(3,1fr);margin-top:8px}button{border:1px solid #e5e7eb;background:#fff;border-radius:8px;min-height:42px;font-size:15px;font-weight:700;color:#111827}button.active{background:#ccfbf1;border-color:#0f766e;color:#134e4a}button.primary{background:#111827;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#fbfbfc}.label{font-size:12px;color:#6b7280}.value{font-size:23px;font-weight:800;margin-top:2px}.goal{font-size:12px;color:#6b7280}.bar{height:8px;border-radius:999px;background:#edf0f3;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;width:0;background:#0f766e}.row{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;border-bottom:1px solid #e5e7eb;padding:10px 0}.row:last-child{border-bottom:0}.name{font-weight:750}.help{font-size:12px;color:#6b7280;margin-top:2px}input{width:100%;min-height:42px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:18px;text-align:right}.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}h2{font-size:17px;margin:0}.advice{display:grid;gap:8px}.item{display:flex;justify-content:space-between;gap:10px;border:1px solid #e5e7eb;border-radius:8px;padding:10px;background:#fbfbfc}.item strong{white-space:nowrap}.note{font-size:13px;color:#6b7280;margin-top:8px}.warn{display:none;margin-top:10px;background:#fff7ed;color:#b45309;border-radius:8px;padding:10px;font-size:14px}.actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;background:linear-gradient(rgba(246,247,249,0),#f6f7f9 20%)}@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}.row{grid-template-columns:1fr 140px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <h1>饮食碳水计算器</h1>
+  <div class="sub">本地版，按你的刷脂档案粗估。先管住主食、肉、脂肪。</div>
+
+  <section class="panel">
+    <div class="title"><h2>今天类型</h2></div>
+    <div class="tabs">
+      <button id="training" class="active">训练日</button>
+      <button id="rest">休息日</button>
+    </div>
+    <div class="chips">
+      <button data-part="chest" class="active">胸/肩/手</button>
+      <button data-part="back">背</button>
+      <button data-part="legs">腿</button>
+    </div>
+    <div class="note" id="targetNote"></div>
+  </section>
+
+  <section class="panel">
+    <div class="grid">
+      <div class="metric"><div class="label">碳水</div><div class="value"><span id="carbNow">0</span>g</div><div class="goal">目标 <span id="carbGoal">200</span>g</div><div class="bar"><span id="carbBar"></span></div></div>
+      <div class="metric"><div class="label">蛋白</div><div class="value"><span id="proteinNow">0</span>g</div><div class="goal">目标 <span id="proteinGoal">150</span>g</div><div class="bar"><span id="proteinBar"></span></div></div>
+      <div class="metric"><div class="label">脂肪</div><div class="value"><span id="fatNow">0</span>g</div><div class="goal">上限 <span id="fatGoal">55</span>g</div><div class="bar"><span id="fatBar"></span></div></div>
+      <div class="metric"><div class="label">热量</div><div class="value"><span id="kcalNow">0</span></div><div class="goal">目标 <span id="kcalGoal">2150</span></div><div class="bar"><span id="kcalBar"></span></div></div>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <section class="panel">
+    <div class="title"><h2>今天已吃</h2><button id="breakfast">填我的早餐</button></div>
+    <div id="foods"></div>
+  </section>
+
+  <section class="panel">
+    <div class="title"><h2>还能吃多少碳水</h2></div>
+    <div class="advice">
+      <div class="item"><span>熟三色糙米饭</span><strong id="riceLeft">0g</strong></div>
+      <div class="item"><span>法棍</span><strong id="baguetteLeft">0g</strong></div>
+      <div class="item"><span>熟土豆</span><strong id="potatoLeft">0g</strong></div>
+      <div class="item"><span>香蕉</span><strong id="bananaLeft">0根</strong></div>
+    </div>
+    <div class="note" id="adviceNote"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="save">保存</button>
+    <button id="clear">清空</button>
+  </div>
+</main>
+
+<script>
+const foods=[
+  ["oats","干燕麦","g","干重，60g约40g碳水",.66,.14,.07,3.9],
+  ["seed","混合种子","g","20g要算脂肪",.18,.18,.50,5.6],
+  ["milk","牛奶","ml","普通牛奶粗估",.05,.033,.032,.62],
+  ["egg","鸡蛋","个","1个约70kcal",.6,6.3,5,70],
+  ["banana","香蕉","根","1根约27g碳水",27,1.2,.3,105],
+  ["potato","熟土豆","g","100g约18g碳水",.18,.02,.001,.87],
+  ["rice","熟三色糙米饭","g","100g约37g碳水",.37,.035,.01,1.65],
+  ["baguette","法棍","g","100g约58g碳水",.58,.09,.01,2.75],
+  ["meat","熟肉","g","牛肉/去皮鸡腿粗估",0,.27,.09,1.95],
+  ["yogurt","固体酸奶","g","无糖/低糖粗估",.08,.04,.03,.75],
+  ["protein","蛋白粉","勺","1勺约24g蛋白",3,24,2,125]
+];
+const targets={
+  training:{chest:[200,150,55,2150,"胸/肩/手日：碳水够训练，不用冲太高。"],back:[220,150,55,2250,"背日：比胸日多一点碳水。"],legs:[240,155,55,2350,"腿日：碳水可以更高，优先放训练前后。"]},
+  rest:{chest:[140,150,60,1900,"休息日：控主食，肉和蔬菜照吃。"],back:[140,150,60,1900,"休息日：控主食，肉和蔬菜照吃。"],legs:[140,150,60,1900,"休息日：控主食，肉和蔬菜照吃。"]}
+};
+let state={day:localStorage.dietDay||"training",part:localStorage.dietPart||"chest",values:JSON.parse(localStorage.dietValues||"{}")};
+const $=id=>document.getElementById(id);
+function render(){ $("foods").innerHTML=foods.map(f=>`<div class="row"><div><div class="name">${f[1]}</div><div class="help">${f[3]}</div></div><input id="${f[0]}" inputmode="decimal" placeholder="${f[2]}" value="${state.values[f[0]]||""}"></div>`).join(""); foods.forEach(f=>$(f[0]).oninput=e=>{state.values[f[0]]=Number(e.target.value)||0;save();calc();}); mode(); calc();}
+function goal(){return targets[state.day][state.part]||targets[state.day].chest}
+function calc(){let c=0,p=0,fat=0,k=0;foods.forEach(x=>{let n=Number(state.values[x[0]])||0;c+=n*x[4];p+=n*x[5];fat+=n*x[6];k+=n*x[7];});let g=goal(),left=Math.max(0,g[0]-c);set("carbNow",c);set("proteinNow",p);set("fatNow",fat);set("kcalNow",k);set("carbGoal",g[0]);set("proteinGoal",g[1]);set("fatGoal",g[2]);set("kcalGoal",g[3]);$("targetNote").textContent=g[4];bar("carbBar",c/g[0]);bar("proteinBar",p/g[1]);bar("fatBar",fat/g[2],fat>g[2]);bar("kcalBar",k/g[3]);$("riceLeft").textContent=Math.round(left/.37)+"g";$("baguetteLeft").textContent=Math.round(left/.58)+"g";$("potatoLeft").textContent=Math.round(left/.18)+"g";$("bananaLeft").textContent=Math.floor(left/27)+"根";$("adviceNote").textContent=left<25?"主食基本够了，后面以肉和蔬菜为主。":state.day==="training"?"剩余碳水优先放训练前后。":"休息日别一次吃爆，留一点空间更稳。";let w=[];if(fat>g[2])w.push("脂肪已超过目标，今天别再加种子、坚果、油、肥肉。");if(k>g[3])w.push("热量已超过目标，下一餐清淡收住。");$("warn").style.display=w.length?"block":"none";$("warn").textContent=w.join(" ");}
+function set(id,v){$(id).textContent=Math.round(v)}
+function bar(id,r,bad){let e=$(id);e.style.width=Math.min(100,Math.round(r*100))+"%";e.style.background=bad?"#b91c1c":r>1?"#b45309":"#0f766e"}
+function save(){localStorage.dietDay=state.day;localStorage.dietPart=state.part;localStorage.dietValues=JSON.stringify(state.values)}
+function mode(){$("training").classList.toggle("active",state.day==="training");$("rest").classList.toggle("active",state.day==="rest");document.querySelectorAll("[data-part]").forEach(b=>b.classList.toggle("active",b.dataset.part===state.part))}
+$("training").onclick=()=>{state.day="training";save();mode();calc()};$("rest").onclick=()=>{state.day="rest";save();mode();calc()};document.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>{state.part=b.dataset.part;save();mode();calc()});
+$("breakfast").onclick=()=>{state.values.oats=60;state.values.seed=20;state.values.milk=state.values.milk||200;state.values.egg=2;save();render()};
+$("save").onclick=()=>{save();alert("已保存到本机浏览器")};$("clear").onclick=()=>{state.values={};save();render()};
+render();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
